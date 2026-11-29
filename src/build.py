@@ -85,6 +85,9 @@ def build(version: str) -> int:
     args = [[f"{OUT_DIR}/{a[0]}", a[1]] for a in SFMONO_SQUARE]
     if concurrent_execute(fonttools.update, args):
         return 1
+    args = [[f"SFMonoSquareExt-{p}.ttf"] for p in EXT_PARTS]
+    if concurrent_execute(fonttools.update_ext, args):
+        return 1
     return 0
 
 

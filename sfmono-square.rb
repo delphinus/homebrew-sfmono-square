@@ -5,9 +5,9 @@
 class SfmonoSquare < Formula
   desc "Square-sized SF Mono + Japanese fonts + nerd-fonts"
   homepage "https://github.com/delphinus/homebrew-sfmono-square"
-  url "https://github.com/delphinus/homebrew-sfmono-square/archive/refs/tags/v3.7.1.tar.gz"
-  version "3.7.1"
-  sha256 "f63e863fcedc7104c86679b16c625451594c9d8cd7ee15d7a1d921fd47a62d0f"
+  url "https://github.com/delphinus/homebrew-sfmono-square/archive/63d3b9c318e1d452d4585620e8d434575f0b728f.tar.gz"
+  version "4.0.0-testing"
+  sha256 "d330695c81878c9e22844dfd25b78c5af713e25485199166b4205002b26c4500"
   head "https://github.com/delphinus/homebrew-sfmono-square.git"
 
   depends_on "fontforge" => :build
