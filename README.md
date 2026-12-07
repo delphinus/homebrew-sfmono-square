@@ -112,17 +112,19 @@ Settings → Profiles → Text.  Terminal.app has no such option.  See
 
 ## Release
 
-1. Write the release notes in `.github/release-notes/vX.Y.Z.md`. The first line is the title of the release, and the rest is its body.
-2. Merge them into `master`.
-3. Run `bin/release X.Y.Z`.
+Releases are made by [release-please](https://github.com/googleapis/release-please). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat: ...`, `fix: ...`), and a release PR stays open with the next version and `CHANGELOG.md`.
 
-`bin/release` only checks the tree (on `master`, clean, up to date with `origin`, notes written, build check green) and pushes the tag `vX.Y.Z`. Everything else is done by [the release workflow][]: it creates the release from the notes and commits the formula that points at the new tag (`url` / `version` / `sha256`) into `master`.
+1. Write the release notes in `.github/release-notes/vX.Y.Z.md`, with the version of the release PR. The first line is the title of the release, and the rest is its body.
+2. Merge them into `master` in a PR of their own. Do not push them to the release PR: release-please rebuilds its branch whenever `master` changes.
+3. Merge the release PR.
 
-Nothing is released unless the fonts are built from the very commit the tag points at. The workflow waits for the build check of the commit to start and to finish, and stops when it is not successful or when it never appears. This is checked on the workflow, so tagging without `bin/release` cannot skip it.
+Merging the release PR makes release-please push the tag `vX.Y.Z` with a draft release. [The release workflow][] then waits for the build check of the tagged commit, replaces the notes of the draft with `.github/release-notes/vX.Y.Z.md`, publishes it, and commits the formula that points at the new tag (`url` / `version` / `sha256`) into `master`. Without the notes file, the release keeps the notes release-please wrote from the commits.
 
-When the push to `master` did not start the build check (for example, `[skip ci]` was in the message of the merged commit), start it by hand with `gh workflow run build.yml --ref master`, and run `bin/release` after it succeeds.
+Nothing is published unless the fonts are built from the very commit the tag points at. The workflow waits for the build check of the commit to start and to finish, and stops when it is not successful or when it never appears; the release then stays a draft.
 
-[the release workflow]: .github/workflows/release.yml
+When the push to `master` did not start the build check (for example, `[skip ci]` was in the message of the merged commit), start it by hand with `gh workflow run build.yml --ref master`, then re-run the release workflow.
+
+[The release workflow]: .github/workflows/release.yml
 
 ## Gallery
 
