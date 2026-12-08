@@ -1,0 +1,18 @@
+name: Commit messages
+
+# Checks that commit messages and PR titles follow Conventional Commits.
+# See https://github.com/delphinus/workflows
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    types: [ opened, edited, synchronize, reopened ]
+
+permissions: {}
+
+jobs:
+  conventional-commits:
+    permissions:
+      contents: read
+    uses: delphinus/workflows/.github/workflows/conventional-commits.yml@main

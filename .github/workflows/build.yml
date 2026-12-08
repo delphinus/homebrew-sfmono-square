@@ -10,7 +10,7 @@ on:
   # NOTE: To build a commit whose push did not start this, such as one merged
   # with "[skip ci]" in its message. Scheduled runs are often skipped, so they
   # cannot be relied on. The check runs go to the commit as those of a push do,
-  # so bin/release and release.yml take them.
+  # so release.yml takes them.
   workflow_dispatch:
 jobs:
   build:

@@ -1,0 +1,22 @@
+name: Release PR
+
+# Keeps a release PR open that bumps the version and CHANGELOG.md from the
+# Conventional Commits merged into master. Merging it pushes the tag with a
+# draft release; release.yml then waits for the build, puts the hand-written
+# notes on the draft and publishes it. Runs as the release GitHub App so that
+# the release PR gets the build check and release.yml starts on the tag.
+# See https://github.com/delphinus/workflows
+
+on:
+  push:
+    branches: [ master ]
+
+permissions: {}
+
+jobs:
+  release-please:
+    uses: delphinus/workflows/.github/workflows/release-please.yml@main
+    with:
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

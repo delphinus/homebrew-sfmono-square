@@ -1,7 +1,9 @@
 #!/bin/bash -eu
-# Called from .github/workflows/release.yml when a tag is pushed. It creates
-# the release from the notes in .github/release-notes, then commits the
-# formula that points at the new tag into master.
+# Called from .github/workflows/release.yml when a tag is pushed. release-please
+# creates the tag together with a draft release when its release PR is merged.
+# This waits for the build of the tagged commit, puts the notes in
+# .github/release-notes on the draft and publishes it, then commits the formula
+# that points at the new tag into master.
 FORMULA=sfmono-square.rb
 NOTES_DIR=.github/release-notes
 # The build of the 12 fonts takes up to 2 hours (the timeout of build.yml), so
@@ -32,7 +34,7 @@ main() {
 }
 
 # Nothing is released unless the fonts are built from the very commit the tag
-# points at. Note that this cannot be skipped by tagging without bin/release.
+# points at. The release stays a draft until then.
 wait_for_build() {
   sha=$(git rev-parse "$1^{commit}")
   none=0
@@ -82,7 +84,15 @@ create_release() {
   tag=$1
   notes=$NOTES_DIR/$tag.md
   if gh release view "$tag" >/dev/null 2>&1; then
-    echo "the release for $tag already exists"
+    # release-please has made the release as a draft along with the tag.
+    if [[ -f $notes ]]; then
+      gh release edit "$tag" \
+        --title "$(head -1 "$notes" | sed 's/^# *//')" \
+        --notes "$(tail -n +2 "$notes")"
+    else
+      echo "::warning::$notes is not found. Keep the notes written by release-please."
+    fi
+    gh release edit "$tag" --draft=false --latest
   elif [[ -f $notes ]]; then
     gh release create "$tag" \
       --title "$(head -1 "$notes" | sed 's/^# *//')" \
@@ -111,7 +121,7 @@ update_formula() {
   # https://qiita.com/thaim/items/3d1a4d09ec4a7d8844ce
   git config user.name "github-actions[bot]"
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-  git commit -m "Update formula to use new version" -- $FORMULA
+  git commit -m "ci: update formula to $tag" -- $FORMULA
   git remote set-url origin git@github.com:"$GITHUB_REPOSITORY"
   git push origin master
 }
